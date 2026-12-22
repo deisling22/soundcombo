@@ -66,6 +66,25 @@ const eres6 = car(
   wheel(57, 18, '#e01b24') + wheel(195, 18, '#e01b24'),
 );
 
+const posche = car(
+  '--paint:#7ac31c;--shade:#4a8410;--light:#c3ec7c',
+  `<path class="black" d="M24 46 27 27 31 27 30 45ZM36 43 34 27 38 27 41 42Z"/>
+  <path class="black" d="M5 23 9 19Q30 20 52 24L51 28Q28 25 6 27Z"/><path class="black" d="M4 17 9 17 12 31 6 31Z"/>
+  <path class="paint" d="M12 72 7 62Q6 51 15 47 38 42 62 33 88 22 116 22 138 22.500 151 31L168 43Q178 39.500 192 40.500 214 43 225 53 234 60 235 67L232 73H209A19.500 19.500 0 1 0 171 72L77 73A20.500 20.500 0 1 0 36 72Z"/>
+  <path class="shade" d="M7 60Q24 55 40 55L78 62Q124 66 168 61L208 60 235 66 232 73H209A19.500 19.500 0 0 0 171 67V72L77 73A20.500 20.500 0 0 0 36 67V72H12Z"/>
+  <path class="light" d="M168 43Q178 39.500 192 40.500 214 43 225 53 208 45 190 43.500 178 43 170 45ZM15 47Q38 42 62 33 70 36 78 43 52 43 15 50Z"/>
+  <path class="glass" d="M72 37Q92 27 114 26.500L117 42 84 42Z"/><path class="glass" d="M118 26.500Q135 27 146 33L158 43 121 42Z"/>
+  <path class="shine" d="M126 28H134L130 41H122Z"/>
+  <path class="line" d="M119 43 121 68M84 43Q80 53 88 66M158 44Q160 56 152 67M92 48H101"/>
+  <path class="black" d="M73 48 84 47 82 59 77 57Z"/>
+  <path class="black" d="M176 40 189 39.500 190 42 178 43ZM40 45 58 40 59 42 42 47Z"/>
+  <path class="flare" d="M34 66A22.500 22.500 0 0 1 79 66M169 66A21.500 21.500 0 0 1 211 66"/>
+  <path class="black" d="M77 69 171 68V73H77ZM9 65 36 67V73H13ZM209 69 235 67 239 73 233 75H209Z"/>
+  <ellipse class="eye" cx="216" cy="52.500" rx="5" ry="4.200" transform="rotate(35 216 52.500)"/><circle class="disc" cx="217" cy="53" r="1.800"/>
+  <path class="tail" d="M8 53 27 51"/><ellipse class="pipe" cx="17" cy="71" rx="3.500" ry="2"/>`,
+  wheel(57, 18, '#ffd000') + wheel(190, 17, '#ffd000'),
+);
+
 const volt = car(
   '--paint:#d9122b;--shade:#93071a;--light:#ff6b75',
   `<path class="paint" d="M13 71Q5 60 8 49L5 42 21 41Q58 35 88 28 112 22 135 28 160 37 175 43 211 46 228 58 237 65 232 73H205A20 20 0 1 0 167 72L77 73A20 20 0 1 0 39 72Z"/>
@@ -96,6 +115,7 @@ const furz = `<svg viewBox="0 0 240 84" aria-hidden="true" style="--paint:#a5812
 export const THEMES: Theme[] = [
   { id: 'lambo', name: 'Lambo', detail: 'V12 mit sattem Gebrüll', art: lambo },
   { id: 'eres6', name: 'Eres6', detail: 'V8 mit tiefem Blubbern', art: eres6 },
+  { id: 'posche', name: 'Posche Geteh3 Eres', detail: 'Sechszylinder, der hoch hinausdreht', art: posche },
   { id: 'volt', name: 'Volt Roadster', detail: 'Elektrisch, inspiriert vom Tesla Roadster', art: volt },
   { id: 'furz', name: 'Furz Turbo', detail: 'Je schneller, desto öfter und lauter', art: furz },
 ];

@@ -2,7 +2,7 @@ import type { SoundBank } from './bank';
 import { ElectricVoice, ENGINES, EngineVoice, FartVoice, type Rng, type SynthInput, type Voice } from './voices';
 
 export type { SynthInput } from './voices';
-export type ThemeId = 'lambo' | 'eres6' | 'volt' | 'furz';
+export type ThemeId = 'lambo' | 'eres6' | 'posche' | 'volt' | 'furz';
 
 /** Mixes the chosen theme and fades between themes without clicks. */
 export class EngineSynth {

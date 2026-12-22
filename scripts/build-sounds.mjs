@@ -292,6 +292,19 @@ const sounds = {
     ],
     pops: EXHAUST_POPS,
   }),
+  posche: buildEngine('posche', {
+    source: 'b6-55727',
+    duration: 9,
+    revs: {
+      lo: 34,
+      hi: 120,
+      comb: [[1, 1], [2, 1.6], [3, 0.6], [4, 0.8], [5, 0.5]],
+      guide: [[1.9, 40], [2.3, 47], [3.3, 60], [4.5, 65], [5, 67], [6, 78], [7, 91], [7.3, 94]],
+    },
+    harmonic: 2,
+    segments: [['idle', 1.95, 2.6], ['up', 2.4, 4.5], ['up', 4.3, 7.15]],
+    pops: EXHAUST_POPS,
+  }),
   volt: buildClips('volt', [['ev-761685', 0.06, 5.12]]),
   furz: buildClips('furz', [
     ['furz-555418', 0.08, 1.18],

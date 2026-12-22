@@ -3,7 +3,7 @@ import type { EngineMessage } from './engine.worklet';
 import type { SynthInput, ThemeId } from './synth';
 import workletUrl from './engine.worklet.ts?worker&url';
 
-const ALL_THEMES: ThemeId[] = ['lambo', 'eres6', 'volt', 'furz'];
+const ALL_THEMES: ThemeId[] = ['lambo', 'eres6', 'posche', 'volt', 'furz'];
 
 export class Player {
   private ctx: AudioContext | null = null;

@@ -6,8 +6,9 @@ import './style.css';
 import { registerSW } from 'virtual:pwa-register';
 import type { ThemeId } from './audio/synth';
 import { Player } from './audio/player';
-import { Drivetrain, MODES, type ModeId } from './drive';
+import { Drivetrain, MODES, STEP_TAU, type ModeId } from './drive';
 import { introSeen, playIntro } from './intro';
+import { requestMotion, SpeedFusion, StepTracker } from './motion';
 import { SCENES } from './scene';
 import { SpeedTracker } from './speed';
 import { THEMES } from './themes';
@@ -36,6 +37,9 @@ let flipping = false;
 
 const player = new Player();
 const tracker = new SpeedTracker();
+const steps = new StepTracker();
+/** The learned step length is kept, so the next run starts out accurate. */
+const fusion = new SpeedFusion(steps, Number(localStorage.getItem('soundcombo.step')) || 1);
 const drivetrain = new Drivetrain();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -133,7 +137,9 @@ function renderTheme() {
     <i class="wind" style="top:16px"></i><i class="wind" style="top:34px;animation-delay:-.6s"></i><i class="wind" style="top:52px;animation-delay:-1.1s"></i>
     <div class="road"></div><div class="ride">${THEMES[index].art}</div></div>`;
   // The lane spans both columns, directly below the row of the chosen tile.
-  tiles[right ? index : index + 1].after(lane);
+  const lastInRow = right ? index : Math.min(index + 1, tiles.length - 1);
+  lane.classList.toggle('wide', !right && lastInRow === index);
+  tiles[lastInRow].after(lane);
 }
 
 /** Moves figures and lane with the speed; changing the rate avoids visible jumps. */
@@ -158,9 +164,15 @@ function renderStatus() {
   if (source === 'preview') return setText(status, 'Hörprobe');
   if (source === 'demo') return setText(status, 'Zieh den Regler und gib Gas.');
   if (source !== 'gps') return;
-  if (!hasFix) return setText(status, 'Suche GPS-Signal. Am besten klappt es draußen.');
-  if (tracker.isStale(performance.now())) return setText(status, 'GPS-Signal verloren. Ich suche weiter.');
-  setText(status, `GPS aktiv, auf ${Math.round(accuracy)} m genau`);
+  const now = performance.now();
+  const stepping = mode === 'walk' && steps.available(now);
+  if (!hasFix) {
+    return setText(status, stepping ? 'Schrittsensor bereit, lauf einfach los. GPS wird noch gesucht.' : 'Suche GPS-Signal. Am besten klappt es draußen.');
+  }
+  if (tracker.isStale(now)) {
+    return setText(status, stepping ? 'GPS-Signal verloren. Ich messe mit dem Schrittsensor weiter.' : 'GPS-Signal verloren. Ich suche weiter.');
+  }
+  setText(status, `GPS${stepping ? ' und Schrittsensor' : ''} aktiv, auf ${Math.round(accuracy)} m genau`);
 }
 
 async function keepScreenOn() {
@@ -174,9 +186,20 @@ async function keepScreenOn() {
   }
 }
 
-function stop(message = 'Erlaube den Standort und starte durch.') {
+function onMotion({ accelerationIncludingGravity: a }: DeviceMotionEvent) {
+  if (a?.x == null || a.y == null || a.z == null) return;
+  steps.add(a.x, a.y, a.z, performance.now());
+}
+
+async function startMotion() {
+  if ((await requestMotion()) && source === 'gps') window.addEventListener('devicemotion', onMotion);
+}
+
+function stop(message = 'Erlaube Standort und Bewegungssensor und starte durch.') {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   watchId = null;
+  window.removeEventListener('devicemotion', onMotion);
+  steps.reset();
   void wakeLock?.release();
   wakeLock = null;
   source = 'off';
@@ -211,6 +234,7 @@ function startGps() {
   }
   hasFix = false;
   void begin('gps');
+  void startMotion();
   void keepScreenOn();
   watchId = navigator.geolocation.watchPosition(
     ({ coords, timestamp }) => {
@@ -226,6 +250,11 @@ function startGps() {
         },
         performance.now(),
       );
+      if (mode === 'walk') {
+        const now = performance.now();
+        fusion.calibrate(tracker.current(now), accuracy, now);
+        localStorage.setItem('soundcombo.step', fusion.scale.toFixed(3));
+      }
     },
     (error) => {
       if (error.code === error.PERMISSION_DENIED) {
@@ -237,7 +266,7 @@ function startGps() {
 }
 
 function targetSpeed(now: number): number {
-  if (source === 'gps') return tracker.current(now);
+  if (source === 'gps') return fusion.current(mode, tracker.current(now), now);
   if (source === 'demo') return demoSpeed;
   if (source === 'preview') {
     if (previewStart === null) return 0;
@@ -259,7 +288,8 @@ setInterval(() => {
   const dt = Math.min(1, (now - lastTick) / 1000);
   lastTick = now;
   const target = targetSpeed(now);
-  const state = drivetrain.step(target, dt, MODES[mode].max);
+  const stepping = source === 'gps' && mode === 'walk' && steps.available(now);
+  const state = drivetrain.step(target, dt, MODES[mode].max, stepping ? STEP_TAU : undefined);
   if (source !== 'off') player.setInput(state);
 
   const text = state.speed.toFixed(1).replace('.', ',');

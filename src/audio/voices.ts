@@ -123,7 +123,8 @@ export interface EngineConfig {
   drive: number;
 }
 
-export const ENGINES: Record<'lambo' | 'eres6', EngineConfig> = {
+export const ENGINES: Record<'lambo' | 'eres6' | 'posche', EngineConfig> = {
+  posche: { idleHz: 34, redlineHz: 150, depth: 1, drive: 1.6 },
   lambo: { idleHz: 37, redlineHz: 124, depth: 1.14, drive: 1.5 },
   eres6: { idleHz: 53, redlineHz: 205, depth: 1.14, drive: 1.6 },
 };
@@ -156,10 +157,20 @@ export class EngineVoice implements Voice {
   private popWait = 0;
   private pop: OneShot;
   private tone: Lowpass;
+  /** Range of revs the recording covers. */
+  private lowest = Infinity;
+  private highest = 0;
 
   constructor(private sr: number, private rng: Rng, private bank: SoundBank, private cfg: EngineConfig) {
     this.pop = new OneShot(bank, sr);
     this.tone = new Lowpass(sr);
+    for (const segment of bank.segments) {
+      for (let at = 0; at < segment.marks.length; at++) {
+        const hz = this.recordedHz(segment, at);
+        this.lowest = Math.min(this.lowest, hz);
+        this.highest = Math.max(this.highest, hz);
+      }
+    }
   }
 
   next({ rev, load, gear }: SynthInput): number {
@@ -212,7 +223,7 @@ export class EngineVoice implements Voice {
   private arrange(hz: number, rev: number, load: number) {
     const grain = this.current;
     if (grain && this.blend < 1) return;
-    const wanted = hz * this.cfg.depth;
+    const wanted = Math.min(this.highest, Math.max(this.lowest, hz * this.cfg.depth));
     if (grain) {
       const fade = Math.max(2, hz * 0.045);
       const at = Math.floor(this.phase + grain.offset);

@@ -20,6 +20,8 @@ export interface DriveState {
 const GEARS = 4;
 const DOWNSHIFT_HYSTERESIS = 0.2;
 const SPEED_TAU = 0.6;
+/** Steps arrive more often than GPS fixes and need less smoothing. */
+export const STEP_TAU = 0.35;
 const NOISE_DEADBAND = 0.15;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -37,15 +39,15 @@ export class Drivetrain {
     this.speed = this.load = this.gear = 0;
   }
 
-  step(target: number, dt: number, max: number): DriveState {
+  step(target: number, dt: number, max: number, tau = SPEED_TAU): DriveState {
     const diff = target - this.speed;
-    this.speed += diff * (1 - Math.exp(-dt / SPEED_TAU));
+    this.speed += diff * (1 - Math.exp(-dt / tau));
     if (target === 0 && this.speed < 0.1) this.speed = 0;
 
     const effective = Math.sign(diff) * Math.max(0, Math.abs(diff) - NOISE_DEADBAND);
     const wanted = clamp(effective / (max * 0.08), -1, 1);
-    const tau = Math.abs(wanted) > Math.abs(this.load) ? 0.07 : 0.35;
-    this.load += (wanted - this.load) * (1 - Math.exp(-dt / tau));
+    const loadTau = Math.abs(wanted) > Math.abs(this.load) ? 0.07 : 0.35;
+    this.load += (wanted - this.load) * (1 - Math.exp(-dt / loadTau));
 
     const x = clamp(this.speed / max, 0, 1);
     const pos = x * GEARS;

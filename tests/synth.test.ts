@@ -5,7 +5,7 @@ import { EngineSynth, type SynthInput, type ThemeId } from '../src/audio/synth';
 import { fartInterval, fartLoudness } from '../src/audio/voices';
 
 const SR = 44100;
-const THEMES = ['lambo', 'eres6', 'volt', 'furz'] as const;
+const THEMES = ['lambo', 'eres6', 'posche', 'volt', 'furz'] as const;
 
 const load = (theme: ThemeId) => {
   const file = readFileSync(new URL(`../public/sounds/${theme}.wav`, import.meta.url));
@@ -65,6 +65,7 @@ describe('EngineSynth', () => {
   it.each([
     ['lambo', 37, 124],
     ['eres6', 53, 205],
+    ['posche', 34, 150],
   ] as const)('%s follows the revs and keeps the engine tone in phase', (theme, low, high) => {
     for (const rev of [0, 0.5, 1]) {
       const hz = low + (high - low) * rev;
@@ -76,7 +77,7 @@ describe('EngineSynth', () => {
     }
   });
 
-  it.each(['lambo', 'eres6'] as const)('%s never drops out while the revs sweep', (theme) => {
+  it.each(['lambo', 'eres6', 'posche'] as const)('%s never drops out while the revs sweep', (theme) => {
     const synth = create(theme);
     const block = new Float32Array(SR * 0.04);
     const levels: number[] = [];
