@@ -16,6 +16,8 @@ Als Fußgänger erkennt die App deine Schritte und reagiert dadurch nach wenigen
 
 Der Ton läuft über das Bluetooth-Gerät, das in den Handy-Einstellungen verbunden ist. Das Display muss an bleiben, weil Browser das GPS im Hintergrund anhalten. Die App verhindert deshalb, soweit das Gerät es erlaubt, dass sich der Bildschirm abschaltet.
 
+Falls ein Berechtigungsdialog oder eine andere App den Ton unterbricht, auf „Ton aktivieren“ tippen, sobald der Knopf erscheint.
+
 Standort- und Bewegungsdaten werden nur auf dem Gerät verarbeitet und nicht übertragen. Gespeichert wird nur ein Korrekturwert für die Schrittlänge, im Browser.
 
 ## Entwickeln

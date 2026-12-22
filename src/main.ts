@@ -34,8 +34,12 @@ let demoSpeed = 0;
 let accuracy = 0;
 let hasFix = false;
 let flipping = false;
+let sessionId = 0;
 
-const player = new Player();
+const player = new Player((needsTap) => {
+  const button = app.querySelector<HTMLButtonElement>('.audio-recover');
+  if (button) button.hidden = !needsTap;
+});
 const tracker = new SpeedTracker();
 const steps = new StepTracker();
 /** The learned step length is kept, so the next run starts out accurate. */
@@ -66,6 +70,7 @@ app.innerHTML = `
         </div>
         <button class="start" type="button"></button>
         <p class="status" role="status"></p>
+        <button class="audio-recover" type="button" hidden>Ton aktivieren</button>
         <label class="demo" hidden>Tempo<input type="range" min="0" step="0.1" value="0"></label>
         <button class="try" type="button"></button>
       </section>
@@ -88,6 +93,7 @@ const tryButton = $<HTMLButtonElement>('.try');
 const demo = $<HTMLLabelElement>('.demo');
 const slider = $<HTMLInputElement>('.demo input');
 const status = $<HTMLParagraphElement>('.status');
+const audioRecover = $<HTMLButtonElement>('.audio-recover');
 const speedOutput = $<HTMLOutputElement>('.speed output');
 const arc = $<SVGPathElement>('.value');
 const tiles = [...app.querySelectorAll<HTMLButtonElement>('.tile')];
@@ -191,11 +197,15 @@ function onMotion({ accelerationIncludingGravity: a }: DeviceMotionEvent) {
   steps.add(a.x, a.y, a.z, performance.now());
 }
 
-async function startMotion() {
-  if ((await requestMotion()) && source === 'gps') window.addEventListener('devicemotion', onMotion);
+async function startMotion(id: number) {
+  const allowed = await requestMotion();
+  if (id !== sessionId || source !== 'gps') return;
+  player.recover();
+  if (allowed) window.addEventListener('devicemotion', onMotion);
 }
 
 function stop(message = 'Erlaube Standort und Bewegungssensor und starte durch.') {
+  ++sessionId;
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   watchId = null;
   window.removeEventListener('devicemotion', onMotion);
@@ -214,6 +224,7 @@ const SOUND_ERROR = 'Der Ton konnte nicht gestartet werden. Prüf deine Internet
 
 async function begin(next: Exclude<Source, 'off'>) {
   if (source !== 'off') stop();
+  const id = ++sessionId;
   source = next;
   previewStart = null;
   renderSource();
@@ -221,9 +232,10 @@ async function begin(next: Exclude<Source, 'off'>) {
   const wanted = theme;
   try {
     await player.start(wanted);
-    if (source === 'preview' && theme === wanted) previewStart ??= performance.now();
-  } catch {
-    stop(SOUND_ERROR);
+    if (id === sessionId && source === 'preview' && theme === wanted) previewStart ??= performance.now();
+  } catch (error) {
+    console.error('Ton konnte nicht gestartet werden.', error);
+    if (id === sessionId) stop(SOUND_ERROR);
   }
 }
 
@@ -234,7 +246,7 @@ function startGps() {
   }
   hasFix = false;
   void begin('gps');
-  void startMotion();
+  void startMotion(sessionId);
   void keepScreenOn();
   watchId = navigator.geolocation.watchPosition(
     ({ coords, timestamp }) => {
@@ -305,6 +317,7 @@ setInterval(() => {
 }, 40);
 
 startButton.addEventListener('click', () => (source === 'gps' ? stop() : startGps()));
+audioRecover.addEventListener('click', () => player.recover());
 
 tryButton.addEventListener('click', () => {
   if (source === 'demo') return stop();
