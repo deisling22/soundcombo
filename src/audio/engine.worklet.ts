@@ -1,3 +1,4 @@
+import type { SoundBank } from './bank';
 import { EngineSynth, type SynthInput, type ThemeId } from './synth';
 
 declare const sampleRate: number;
@@ -6,7 +7,12 @@ declare class AudioWorkletProcessor {
 }
 declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
 
-export type EngineMessage = { theme?: ThemeId; input?: SynthInput; on?: boolean };
+export type EngineMessage = {
+  bank?: { theme: ThemeId; data: SoundBank };
+  theme?: ThemeId;
+  input?: SynthInput;
+  on?: boolean;
+};
 
 registerProcessor(
   'soundcombo-engine',
@@ -16,6 +22,7 @@ registerProcessor(
     constructor() {
       super();
       this.port.onmessage = ({ data }: MessageEvent<EngineMessage>) => {
+        if (data.bank) this.synth.setBank(data.bank.theme, data.bank.data);
         if (data.theme) this.synth.setTheme(data.theme);
         if (data.input) this.synth.setInput(data.input);
         if (data.on !== undefined) this.synth.setOn(data.on);

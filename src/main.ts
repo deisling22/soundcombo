@@ -27,7 +27,8 @@ let theme = stored('theme', THEMES.map((t) => t.id), 'lambo') as ThemeId;
 let source: Source = 'off';
 let watchId: number | null = null;
 let wakeLock: WakeLockSentinel | null = null;
-let previewStart = 0;
+/** Null while the recording for the preview is still loading. */
+let previewStart: number | null = null;
 let demoSpeed = 0;
 let accuracy = 0;
 let hasFix = false;
@@ -72,7 +73,7 @@ app.innerHTML = `
         <p class="hint">Bluetooth: Kopfhörer oder Box in den Handy-Einstellungen koppeln, der Sound läuft dann automatisch darüber. Lass das Display an und achte auf den Verkehr.</p>
       </section>
     </main>
-    <footer>${CREDIT}</footer>
+    <footer>${CREDIT}<small>Lambo-Sound: <a href="https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SV_-_engine_and_exhaust_sound_(YouTube_rhVwG9PpGgQ).opus" target="_blank" rel="noopener">Aufnahme von Chester Ng</a>, bearbeitet, <a href="https://creativecommons.org/licenses/by/3.0/deed.de" target="_blank" rel="noopener">CC BY 3.0</a></small></footer>
   </div>`;
 
 const $ = <T extends Element>(selector: string) => app.querySelector<T>(selector)!;
@@ -186,15 +187,20 @@ function stop(message = 'Erlaube den Standort und starte durch.') {
   setText(status, message);
 }
 
+const SOUND_ERROR = 'Der Ton konnte nicht gestartet werden. Prüf deine Internetverbindung, lade die Seite neu und versuch es noch einmal.';
+
 async function begin(next: Exclude<Source, 'off'>) {
   if (source !== 'off') stop();
   source = next;
+  previewStart = null;
   renderSource();
   renderStatus();
+  const wanted = theme;
   try {
-    await player.start(theme);
+    await player.start(wanted);
+    if (source === 'preview' && theme === wanted) previewStart ??= performance.now();
   } catch {
-    stop('Der Ton konnte nicht gestartet werden. Lade die Seite neu und versuch es noch einmal.');
+    stop(SOUND_ERROR);
   }
 }
 
@@ -234,6 +240,7 @@ function targetSpeed(now: number): number {
   if (source === 'gps') return tracker.current(now);
   if (source === 'demo') return demoSpeed;
   if (source === 'preview') {
+    if (previewStart === null) return 0;
     const t = (now - previewStart) / 1000 / PREVIEW_SECONDS;
     if (t >= 1) {
       stop();
@@ -283,8 +290,10 @@ for (const tile of tiles) {
     theme = tile.dataset.theme as ThemeId;
     localStorage.setItem('soundcombo.theme', theme);
     renderTheme();
-    if (source === 'gps' || source === 'demo') return player.setTheme(theme);
-    previewStart = performance.now();
+    if (source === 'gps' || source === 'demo') {
+      player.setTheme(theme).catch(() => stop(SOUND_ERROR));
+      return;
+    }
     void begin('preview');
   });
 }
