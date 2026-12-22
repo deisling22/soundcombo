@@ -8,6 +8,7 @@ import type { ThemeId } from './audio/synth';
 import { Player } from './audio/player';
 import { Drivetrain, MODES, type ModeId } from './drive';
 import { introSeen, playIntro } from './intro';
+import { SCENES } from './scene';
 import { SpeedTracker } from './speed';
 import { THEMES } from './themes';
 
@@ -22,7 +23,7 @@ const stored = (key: string, allowed: string[], fallback: string) => {
 };
 
 let mode = stored('mode', Object.keys(MODES), 'walk') as ModeId;
-let theme = stored('theme', THEMES.map((t) => t.id), 'toro') as ThemeId;
+let theme = stored('theme', THEMES.map((t) => t.id), 'lambo') as ThemeId;
 let source: Source = 'off';
 let watchId: number | null = null;
 let wakeLock: WakeLockSentinel | null = null;
@@ -48,6 +49,7 @@ app.innerHTML = `
     </header>
     <main>
       <section class="cockpit" aria-label="Tacho">
+        <div class="scene" aria-hidden="true"></div>
         <h1></h1>
         <div class="gauge">
           <svg viewBox="0 0 300 236" aria-hidden="true">
@@ -94,6 +96,9 @@ const arcPath = `M${polar(0, 124).join(' ')}A124 124 0 1 1 ${polar(1, 124).join(
 $('.track').setAttribute('d', arcPath);
 arc.setAttribute('d', arcPath);
 
+const lane = document.createElement('div');
+lane.setAttribute('aria-hidden', 'true');
+
 const setText = (element: Element, text: string) => {
   if (element.textContent !== text) element.textContent = text;
 };
@@ -102,6 +107,7 @@ function renderMode() {
   const { label, max, ticks } = MODES[mode];
   const other = MODES[mode === 'walk' ? 'bike' : 'walk'].label;
   card.dataset.mode = mode;
+  $('.scene').innerHTML = SCENES[mode];
   setText($('h1'), label);
   setText($('.flip span'), other);
   flipButton.setAttribute('aria-label', `Zu ${other} wechseln`);
@@ -118,6 +124,24 @@ function renderMode() {
 
 function renderTheme() {
   for (const tile of tiles) tile.setAttribute('aria-pressed', String(tile.dataset.theme === theme));
+
+  const index = THEMES.findIndex((t) => t.id === theme);
+  const right = index % 2 === 1;
+  lane.className = right ? 'lane right' : 'lane';
+  lane.innerHTML = `<div class="lane-view">
+    <i class="wind" style="top:16px"></i><i class="wind" style="top:34px;animation-delay:-.6s"></i><i class="wind" style="top:52px;animation-delay:-1.1s"></i>
+    <div class="road"></div><div class="ride">${THEMES[index].art}</div></div>`;
+  // The lane spans both columns, directly below the row of the chosen tile.
+  tiles[right ? index : index + 1].after(lane);
+}
+
+/** Moves figures and lane with the speed; changing the rate avoids visible jumps. */
+function renderMotion(x: number) {
+  const rate = 0.55 + 2.2 * x;
+  for (const animation of card.getAnimations({ subtree: true })) {
+    if (!(animation instanceof CSSAnimation) || !animation.animationName.startsWith('go-')) continue;
+    if (Math.abs(animation.playbackRate - rate) > 0.03) animation.updatePlaybackRate(rate);
+  }
 }
 
 function renderSource() {
@@ -222,6 +246,7 @@ function targetSpeed(now: number): number {
 
 let lastTick = performance.now();
 let shownSpeed = '';
+let ticks = 0;
 setInterval(() => {
   const now = performance.now();
   const dt = Math.min(1, (now - lastTick) / 1000);
@@ -238,7 +263,7 @@ setInterval(() => {
   }
   const shake = source === 'off' ? 0 : state.rev * 0.6 + Math.max(0, state.load) * 0.8;
   card.style.setProperty('--shake', shake.toFixed(2));
-  card.style.setProperty('--spin', state.speed > 0.3 ? `${Math.max(0.25, 2.2 - 2 * state.x).toFixed(1)}s` : '0s');
+  if (++ticks % 4 === 0) renderMotion(state.x);
   renderStatus();
 }, 40);
 

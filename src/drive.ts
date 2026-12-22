@@ -17,7 +17,7 @@ export interface DriveState {
   gear: number;
 }
 
-const GEARS = 5;
+const GEARS = 4;
 const DOWNSHIFT_HYSTERESIS = 0.2;
 const SPEED_TAU = 0.6;
 const NOISE_DEADBAND = 0.15;

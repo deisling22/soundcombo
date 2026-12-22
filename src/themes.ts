@@ -22,9 +22,9 @@ export interface Theme {
 
 export const THEMES: Theme[] = [
   {
-    id: 'toro',
-    name: 'Toro V8',
-    detail: 'Aggressiv, inspiriert vom Lamborghini Urus',
+    id: 'lambo',
+    name: 'Lambo',
+    detail: 'V12 mit sattem Gebrüll',
     art: car(
       'M4 34V20L9 16 24 6Q28 4 36 4H58Q66 4 74 9L84 15 108 19Q115 21 116 27V34Z',
       'M22 15 32 8H51V15ZM55 8H60Q66 8 71 11L77 15H55Z',
@@ -32,9 +32,9 @@ export const THEMES: Theme[] = [
     ),
   },
   {
-    id: 'avant',
-    name: 'Avant V8',
-    detail: 'Tiefes Grollen, inspiriert vom Audi RS6',
+    id: 'eres6',
+    name: 'Eres6',
+    detail: 'V8 mit tiefem Blubbern',
     art: car(
       'M3 34V21L9 9Q10 7 14 7H58Q65 7 72 12L82 18 107 21Q115 23 117 29V34Z',
       'M12 18 16 11H34V18ZM38 11H56V18H38ZM60 11Q64 11 69 14L75 18H60Z',
@@ -44,7 +44,7 @@ export const THEMES: Theme[] = [
   {
     id: 'volt',
     name: 'Volt Roadster',
-    detail: 'Elektrisches Surren, inspiriert vom Tesla Roadster',
+    detail: 'Elektrisch, inspiriert vom Tesla Roadster',
     art: car(
       'M3 34Q2 25 8 22L30 16Q42 9 54 9 66 9 78 17L104 22Q115 25 117 31V34Z',
       'M36 17Q45 12 55 12 64 13 73 19L44 19Z',

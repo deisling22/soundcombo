@@ -39,7 +39,23 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .flip:hover svg { transform: rotate(180deg); }
 
 main { flex: 1; display: grid; gap: 20px; align-content: center; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 0 18px; }
-.cockpit { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cockpit { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.scene { position: absolute; z-index: -1; top: 66px; left: 50%; translate: -50%; height: 232px; opacity: .85; pointer-events: none; }
+.scene svg { display: block; height: 100%; overflow: visible; }
+.scene path, .bike circle { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.scene .thin { stroke-width: 2.5; }
+.scene .limb path, .scene path.limb { stroke-width: 17; }
+.scene .far path { stroke: #c3e6ff; }
+.scene .torso { stroke-width: 32; }
+.scene .head { fill: #fff; }
+.walker .thigh { animation: go-walk-thigh 1.1s linear infinite; }
+.walker .shin { animation: go-walk-shin 1.1s linear infinite; }
+.walker .arm { animation: go-walk-arm 1.1s ease-in-out infinite; }
+.cyclist .thigh { animation: go-pedal-thigh 1.1s linear infinite; }
+.cyclist .shin { animation: go-pedal-shin 1.1s linear infinite; }
+.cyclist .crank { animation: go-spin 1.1s linear infinite; }
+.bike-wheel { animation: go-spin .8s linear infinite; }
+.scene .far, .scene .far .shin { animation-delay: -.55s; }
 h1 { font: italic 800 1.6rem/1 var(--display); }
 .gauge { position: relative; width: min(300px, 78vw); margin-top: 4px; }
 .gauge svg { display: block; width: 100%; }
@@ -52,7 +68,7 @@ h1 { font: italic 800 1.6rem/1 var(--display); }
 .speed span { font-weight: 600; margin-top: 12px; }
 
 .start {
-  margin-top: -8px; min-width: 210px; min-height: 58px; padding: 0 34px; border-radius: 29px;
+  margin-top: 22px; min-width: 210px; min-height: 58px; padding: 0 34px; border-radius: 29px;
   background: linear-gradient(180deg, #1a66ea, #0a3fae); color: #fff;
   font: italic 800 1.65rem/1 var(--display); box-shadow: 0 8px 20px rgb(6 32 90 / .3);
 }
@@ -89,6 +105,22 @@ h2 { font: italic 700 1.4rem/1.1 var(--display); margin-bottom: 10px; }
 [aria-pressed='true'] .face { fill: var(--deep); }
 [aria-pressed='true'] .grin { stroke: var(--deep); }
 
+.lane {
+  grid-column: 1 / -1; position: relative; height: 92px; border-radius: 18px; container-type: inline-size;
+  background: var(--deep); color: #a9e2ff;
+}
+.lane::before { content: ''; position: absolute; top: -9px; left: 25%; width: 20px; height: 20px; margin-left: -10px; background: inherit; border-radius: 4px; transform: rotate(45deg); }
+.lane.right::before { left: 75%; }
+.lane-view { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.lane .road { position: absolute; left: 0; bottom: 11px; width: calc(100% + 60px); height: 3px; background: repeating-linear-gradient(90deg, #5fb0f7 0 32px, transparent 32px 60px); animation: go-road .3s linear infinite; }
+.lane .wind { position: absolute; left: 0; width: 34%; height: 2px; border-radius: 1px; background: linear-gradient(90deg, #5fb0f7, transparent); animation: go-wind 1.5s linear infinite; }
+.lane .ride { position: absolute; left: calc(50% - 88px); bottom: 14px; width: 176px; animation: drive-in .8s cubic-bezier(.15, .7, .3, 1); }
+.lane svg { position: relative; display: block; width: 100%; overflow: visible; }
+.lane .body { fill: currentColor; }
+.lane .glass, .lane .face { fill: var(--deep); }
+.lane .tyre { fill: currentColor; stroke: var(--deep); }
+.lane .spokes, .lane .grin { stroke: var(--deep); }
+
 .hint { margin-top: 14px; color: #fff; background: rgb(6 32 90 / .72); border-radius: 14px; padding: 11px 14px; font-size: .9375rem; line-height: 1.4; }
 footer { text-align: center; color: #fff; font-weight: 600; padding: 6px; }
 
@@ -97,6 +129,8 @@ footer { text-align: center; color: #fff; font-weight: 600; padding: 6px; }
   .card[data-mode='bike'] { background: linear-gradient(185deg, #c4ebff 0%, #8fd0ff 45%, #58acf9 80%, #0b46bd 97%); }
   main { grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
   .gauge { width: 380px; }
+  .scene { top: 78px; height: 292px; }
+  .start { margin-top: 20px; }
   .speed output { font-size: 7rem; }
   .logo { font-size: 2.1rem; }
 }
@@ -106,6 +140,8 @@ footer { text-align: center; color: #fff; font-weight: 600; padding: 6px; }
   background: linear-gradient(160deg, #0b2f8a, #0b57d8 55%, #35a4f7); color: #fff; cursor: pointer;
 }
 .intro.leaving { transform: translateY(-101%); transition: transform .55s cubic-bezier(.7, 0, .3, 1); }
+.intro { isolation: isolate; }
+.streaks { position: absolute; inset: 0; z-index: -1; }
 .streaks i { position: absolute; left: 0; width: var(--w); height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, #bfe9ff); transform: translateX(-100%); animation: streak .8s var(--d) linear 4; }
 .intro-dial { width: min(400px, 72vw); overflow: visible; }
 .intro-dial path { fill: none; stroke: #8fd9ff; stroke-width: 9; stroke-dasharray: 100 100; stroke-dashoffset: 100; animation: sweep 1.3s .35s cubic-bezier(.6, 0, .2, 1) forwards; }
@@ -115,6 +151,12 @@ footer { text-align: center; color: #fff; font-weight: 600; padding: 6px; }
 .intro-name span:last-child { color: #a9e2ff; animation: from-right .5s 1.3s cubic-bezier(.5, 0, .9, .6) both; }
 .intro-credit { font-size: clamp(1.15rem, 5vw, 1.7rem); margin-top: 12px; animation: credit .6s 2.1s cubic-bezier(.2, .8, .3, 1) both; }
 .intro-credit strong { font-weight: 600; white-space: nowrap; }
+.intro-kids { width: min(330px, 80vw); margin-top: 18px; overflow: visible; }
+.kid-left { animation: from-left .45s 2.1s cubic-bezier(.2, .8, .3, 1) both; }
+.kid { transform-origin: 80px 200px; animation: hop .4s 3.14s ease-out; }
+.kid-arm { transform-origin: 104px 146px; animation: check .9s 2.6s both; }
+.kid-arm path { fill: none; stroke-linecap: round; }
+.spark { transform-origin: 160px 112px; animation: spark .75s 3.12s ease-out both; }
 .intro-skip { position: absolute; left: 50%; translate: -50%; bottom: max(20px, env(safe-area-inset-bottom)); min-height: 44px; padding: 0 16px; font-weight: 600; }
 
 @keyframes streak { to { transform: translateX(110vw); } }
@@ -123,12 +165,27 @@ footer { text-align: center; color: #fff; font-weight: 600; padding: 6px; }
 @keyframes from-left { from { transform: translateX(-110vw) skewX(-20deg); } }
 @keyframes from-right { from { transform: translateX(110vw) skewX(20deg); } }
 @keyframes crash { 0% { transform: scale(1); } 30% { transform: scale(1.12) rotate(-1.5deg); } 65% { transform: scale(.97) rotate(.8deg); } }
+@keyframes check { 0% { transform: rotate(70deg); } 35% { transform: rotate(98deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 60% { transform: rotate(0); } 72% { transform: rotate(9deg); } 86%, 100% { transform: rotate(0); } }
+@keyframes hop { 40% { transform: translateY(-9px) rotate(-3deg); } }
+@keyframes spark { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: scale(1.15); } 65% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes credit { from { opacity: 0; transform: translateY(24px); } }
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes go-spin { to { transform: rotate(360deg); } }
+@keyframes go-road { to { transform: translateX(-60px); } }
+@keyframes go-wind { from { transform: translateX(100cqw); } to { transform: translateX(-60%); } }
+@keyframes go-gust { from { opacity: 1; transform: translateX(6px); } to { opacity: 0; transform: translateX(-16px); } }
+@keyframes drive-in { from { transform: translateX(-100cqw); } }
+@keyframes go-walk-thigh { 0%, 100% { transform: rotate(-27deg); } 50% { transform: rotate(24deg); } 75% { transform: rotate(-8deg); } }
+@keyframes go-walk-shin { 0%, 100% { transform: rotate(4deg); } 25% { transform: rotate(6deg); } 50% { transform: rotate(16deg); } 72% { transform: rotate(58deg); } }
+@keyframes go-walk-arm { 0%, 100% { transform: rotate(30deg); } 50% { transform: rotate(-26deg); } }
+@keyframes go-pedal-thigh { 0.0% { transform: rotate(-62.1deg); } 8.3% { transform: rotate(-50.7deg); } 16.7% { transform: rotate(-40.9deg); } 25.0% { transform: rotate(-36.4deg); } 33.3% { transform: rotate(-37.4deg); } 41.7% { transform: rotate(-41.7deg); } 50.0% { transform: rotate(-48.5deg); } 58.3% { transform: rotate(-57.6deg); } 66.7% { transform: rotate(-67.7deg); } 75.0% { transform: rotate(-75.3deg); } 83.3% { transform: rotate(-76.8deg); } 91.7% { transform: rotate(-71.7deg); } 100.0% { transform: rotate(-62.1deg); } }
+@keyframes go-pedal-shin { 0.0% { transform: rotate(65.1deg); } 8.3% { transform: rotate(49.8deg); } 16.7% { transform: rotate(40.3deg); } 25.0% { transform: rotate(42.0deg); } 33.3% { transform: rotate(53.8deg); } 41.7% { transform: rotate(69.7deg); } 50.0% { transform: rotate(85.6deg); } 58.3% { transform: rotate(98.5deg); } 66.7% { transform: rotate(105.4deg); } 75.0% { transform: rotate(104.2deg); } 83.3% { transform: rotate(95.3deg); } 91.7% { transform: rotate(81.3deg); } 100.0% { transform: rotate(65.1deg); } }
 @keyframes rumble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(calc(var(--shake) * 1px), calc(var(--shake) * -1px)); } 75% { transform: translate(calc(var(--shake) * -1px), calc(var(--shake) * 1px)); } }
 
-#app:not([data-source='off']) [aria-pressed='true'] .wheel { animation: spin var(--spin) linear infinite; }
-#app:not([data-source='off']) [aria-pressed='true'] svg { animation: rumble .11s linear infinite; }
+.lane .wheel { animation: go-spin .7s linear infinite; }
+.lane .gust { animation: go-gust .8s linear infinite; }
+#app:not([data-source='off']) .lane svg { animation: rumble .11s linear infinite; }
+
+@media (max-height: 640px) { .intro-dial { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
